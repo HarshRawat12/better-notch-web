@@ -154,6 +154,6 @@ $('#googleBtn').addEventListener('click', async () => {
     if (state.plan !== 'signed_out') { const next = new URLSearchParams(location.search).get('next'); location.href = next === 'download' ? 'index.html?download=1' : 'index.html'; }
   } catch (err) {
     const closed = err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request');
-    say($('#msg1'), closed ? '' : (err.message && !/^Firebase/.test(err.message) ? err.message : 'Google sign-in didn’t work. Try again or use an email code.'));
+    say($('#msg1'), closed ? '' : (err.message && !/^Firebase/.test(err.message) ? err.message : 'Google sign-in didn’t work. Try again or use an email code.' + (err && err.code ? ` (${err.code})` : '')));
   } finally { btn.disabled = false; }
 });
