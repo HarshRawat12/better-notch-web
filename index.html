@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Better Notch: the top of your screen, finally useful</title>
+<meta name="claude:search" content="A dark, monochrome marketing website for Better Notch, a Windows app that lives at the top of the screen. Visitors can hover a working web copy of the notch, switch its quick settings, play music with a moving wave, drop files on a shelf and browse pricing. It looks like a sleek black product landing page with a turning 3D ring.">
+<meta name="description" content="Better Notch puts music, quick settings, a file shelf, clipboard history and small tools at the top of your Windows screen, without ever pulling you out of what you are doing.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="nav-brand" href="#top">Better Notch</a>
+  <div class="nav-links">
+    <a class="nl" href="#features">Features</a>
+    <a class="nl" href="#pricing">Pricing</a>
+    <a class="nl" href="about.html">About</a>
+    <a class="nl" href="#contact">Contact</a>
+  </div>
+  <a class="nav-login" href="login.html">Log in</a>
+  <a class="nav-cta" href="#pricing" data-download>Download</a>
+  <button class="nav-burger" aria-label="Menu"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+</nav>
+
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-frame" aria-hidden="true"></div>
+  <canvas class="hero-3d" id="hero3d" aria-hidden="true"></canvas>
+
+  <div class="hero-copy">
+    <p class="hero-kicker split" data-split>Top of the screen</p>
+    <!-- EDIT: the design says "Finally Userfull"; spelled "Useful" here. -->
+    <h1 class="hero-title split" data-split>Finally Useful</h1>
+    <p class="hero-brand split" data-split="chars">BETTER NOTCH</p>
+    <div class="hero-cta reveal" style="--d:.9s">
+      <a class="btn btn-light" href="#pricing" data-download>Download</a>
+      <a class="btn btn-dark" href="#features">Features</a>
+    </div>
+  </div>
+
+  <!-- The island, as the app draws it, playing a short demo of itself. -->
+  <div class="hero-panel-wrap" id="heroWrap">
+    <div class="hero-tilt" id="heroTilt">
+      <div class="island island--hero" id="heroIsland" data-mode="demo"></div>
+    </div>
+  </div>
+  <div class="hero-bezel" aria-hidden="true"></div>
+</section>
+
+<!-- ============ 2. FEATURES: the live notch, quick settings, music ============ -->
+<section class="features" id="features">
+  <!-- The closed notch. Hover it: it opens exactly like the app. Nothing here touches your computer. -->
+  <div class="live-notch" id="liveNotch">
+    <div class="island island--live" id="liveIsland" data-mode="live"></div>
+    <div class="live-hint" id="liveHint">Hover the notch. It works.</div>
+  </div>
+
+  <h2 class="sec2-title split" data-split>Do More Without Leaving <span class="dim">Where You Are</span></h2>
+
+  <ul class="tool-icons reveal" aria-label="Tools in the notch" id="toolIcons"></ul>
+
+  <div class="tiles-marquee" aria-label="Quick settings">
+    <div class="tiles-track" id="tilesTrack"></div>
+  </div>
+
+  <div class="player reveal" id="player" style="--d:.1s">
+    <img class="player-art" src="assets/img/album-101.jpg" alt="Album art" width="106" height="106">
+    <div class="player-text">
+      <div class="player-title" data-track-title>101</div>
+      <div class="player-artist" data-track-artist>Seedhe Maut</div>
+    </div>
+    <div class="player-controls">
+      <button class="pc pc-shuffle" data-act="shuffle" aria-label="Shuffle"></button>
+      <button class="pc" data-act="prev" aria-label="Previous"></button>
+      <button class="pc pc-play" data-act="play" aria-label="Play"></button>
+      <button class="pc" data-act="next" aria-label="Next"></button>
+      <button class="pc pc-repeat" data-act="repeat" aria-label="Repeat"></button>
+    </div>
+    <div class="player-progress"><div class="player-progress-fill" id="playerFill"></div></div>
+  </div>
+  <canvas class="music-wave" id="musicWave" aria-hidden="true"></canvas>
+</section>
+
+<!-- ============ 3. FILE SHELF + STRIP + CLIPBOARD ============ -->
+<section class="shelf" id="shelf">
+  <div class="shelf-demo">
+    <div class="file-icon file-xls" aria-hidden="true"><img class="fi-img" src="assets/img/file-xls.png" alt="" width="160" height="154" draggable="false"></div>
+    <div class="drop-card" id="dropCard">
+      <svg class="drop-arrow" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 4v40M8 29l16 15 16-15M4 53h40" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <!-- EDIT: the design says "shellf"; spelled "shelf" here. -->
+      <div class="drop-title split" data-split>Drop to keep on shelf</div>
+      <div class="drop-sub">The original file is never moved</div>
+      <div class="drop-tiles" id="dropTiles"></div>
+    </div>
+    <div class="file-icon file-pdf" aria-hidden="true"><img class="fi-img" src="assets/img/file-pdf.png" alt="" width="247" height="224" draggable="false"></div>
+  </div>
+  <div class="shelf-copy">
+    <h2 class="big-title split" data-split>File Shelf</h2>
+    <p class="body-copy reveal">Drag any file onto the notch and it waits there until you need it, then drag it out into an email, a folder or a chat. Everything you copy is saved too, so you can paste something from earlier without going back to find it.</p>
+  </div>
+
+  <div class="strip" aria-label="Everything in the notch">
+    <div class="strip-track" id="stripTrack"></div>
+  </div>
+
+  <div class="clip-copy">
+    <h2 class="big-title split" data-split>Clipboard</h2>
+    <p class="body-copy reveal">Copy something once, paste it anytime. Your clipboard remembers everything you copied, neatly sorted.</p>
+  </div>
+  <div class="clip-card reveal" id="clipCard" style="--d:.15s">
+    <div class="clip-head">
+      <span class="clip-name">Clipboard</span>
+      <button class="chip on" data-filter="all">All</button>
+      <button class="chip" data-filter="link">Links</button>
+      <button class="chip" data-filter="image">Images</button>
+      <button class="chip" data-filter="file">Files</button>
+    </div>
+    <div class="clip-list" id="clipList"></div>
+  </div>
+</section>
+
+<!-- ============ 4. STATS + AI ============ -->
+<section class="stats" id="stats">
+  <div class="stat-hero">
+    <div class="stat-big split" data-split><span class="count" data-to="0.06" data-dec="2">0.06</span>% <span class="dim">CPU</span></div>
+    <div class="stat-cap split" data-split style="--d:.5s">CPU at rest (one core)</div>
+  </div>
+  <!-- CHECK: only 0.06 % and 90 to 130 MB are measured numbers so far (see the handover note). -->
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num split" data-split><span class="count" data-to="1.5" data-dec="1">1.5</span>% CPU</div><div class="stat-cap">with music and lyrics (one core)</div></div>
+    <div class="stat"><div class="stat-num split" data-split>Under <span class="count" data-to="1.5" data-dec="1">1.5</span>%</div><div class="stat-cap">CPU when opened (one core)</div></div>
+    <div class="stat"><div class="stat-num split" data-split><span class="count" data-to="90">90</span> to <span class="count" data-to="130">130</span> MB</div><div class="stat-cap">of memory</div></div>
+  </div>
+
+  <div class="ai">
+    <div class="pill reveal">COMING LATER</div>
+    <h2 class="ai-title split" data-split>More AI features <span class="dim">are on the way</span></h2>
+    <p class="ai-copy reveal">We’re building smarter tools into Better Notch. A few more AI features are coming in a later update, right where you already work.</p>
+  </div>
+</section>
+
+<!-- ============ 5. PRICING ============ -->
+<!-- EDIT: every plan word lives in the two cards below. 11 Dec: the core app is free forever; AI is the paid plan later. -->
+<section class="pricing" id="pricing">
+  <svg class="silk silk-soft" id="silk" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <svg class="silk silk-lines" id="silkLines" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <h2 class="pricing-title split" data-split>Pricing</h2>
+  <p class="pricing-sub reveal">The core app is free, forever.</p>
+  <div class="plans">
+    <article class="plan reveal" style="--d:.05s">
+      <div class="plan-label">CURRENT PLAN</div>
+      <div class="plan-price"><span class="plan-amount">Free</span><span class="plan-per">forever</span></div>
+      <div class="plan-note">No card, no trial, no time limit</div>
+      <hr>
+      <ul class="plan-list">
+        <li>Quick controls, music and timers</li>
+        <li>File Shelf and Clipboard</li>
+        <li>Every tool in the notch</li>
+      </ul>
+      <a class="plan-btn plan-btn--solid" href="#top" data-download>Download free</a>
+    </article>
+    <article class="plan plan--next reveal" style="--d:.15s">
+      <div class="plan-label">NEXT PLAN</div>
+      <div class="plan-price"><span class="plan-soon">Coming soon</span></div>
+      <div class="plan-note">Includes AI features</div>
+      <hr>
+      <ul class="plan-list plan-list--dim">
+        <li>Everything in the free plan</li>
+        <li>New AI features built in</li>
+        <li>Price announced at launch</li>
+      </ul>
+      <span class="plan-btn plan-btn--ghost" aria-disabled="true">Coming soon</span>
+    </article>
+  </div>
+</section>
+
+<!-- ============ ABOUT (short) ============ -->
+<!-- EDIT: Harsh's own words, photo and links go here; the full story is on about.html. -->
+<section class="about" id="about">
+  <div class="about-in">
+    <div class="about-photo reveal"><img src="assets/img/harsh.jpg" alt="Harsh, the maker of Better Notch" width="720" height="720"></div>
+    <div>
+      <div class="about-label reveal">MADE BY ONE PERSON</div>
+      <h2 class="about-title split" data-split>Hi, I’m Harsh.</h2>
+      <p class="about-text reveal">I build Better Notch on my own: the app, its design and this website. No team, no investors, just one person trying to make the top of a Windows screen actually useful.</p>
+      <a class="about-link reveal" href="about.html">More about me <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="arcs" aria-hidden="true"></div>
+  <h2 class="contact-title split" data-split>Contact</h2>
+  <p class="contact-sub reveal">Questions, feedback or a feature idea? Get in touch.</p>
+  <!-- EDIT: contact address. -->
+  <a class="contact-mail reveal" href="mailto:betternotch.app@gmail.com">betternotch.app@gmail.com</a>
+  <a class="btn-mail reveal" href="mailto:betternotch.app@gmail.com">Send us an email</a>
+</section>
+
+<audio id="audio" preload="none" src="assets/audio/track.mp3"></audio>
+<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/nav.js"></script>
+<script type="module" src="assets/js/download.js"></script>
+<script type="module" src="assets/js/hero3d.js"></script>
+<p style="text-align:center;opacity:.45;font:12px Inter,sans-serif;padding:24px">Demo music by NoCopyrightSounds (NCS): Julian, Bicycle Ride, TWISTED &amp; hxrtly. Free to use with credit.</p>
+</body>
+</html>
