@@ -135,28 +135,38 @@ if (MODE === 'off') {
 }
 
 /* ---------- Continue with Google (through Firebase; the licence server checks Google's proof) ---------- */
-const FB = { apiKey: 'AIzaSyAhqVfNRHxz8Ivmd0UhGH-zSwbLx8iR9YE', authDomain: 'better-notch-3e3c2.firebaseapp.com', projectId: 'better-notch-3e3c2', appId: '1:1027222767969:web:906a2785895a61a7d11d20' };
-// Load Google's sign-in code as soon as the page opens, so the popup can open straight from the click.
+// Full-page redirect instead of a popup, so popup blockers can't stop it. Firebase's sign-in pages are served
+// from this site (/__/auth, see vercel.json), which keeps the redirect working in browsers that block third-party storage.
+const FB = { apiKey: 'AIzaSyAhqVfNRHxz8Ivmd0UhGH-zSwbLx8iR9YE', authDomain: location.hostname === 'better-notch.vercel.app' ? 'better-notch.vercel.app' : 'better-notch-3e3c2.firebaseapp.com', projectId: 'better-notch-3e3c2', appId: '1:1027222767969:web:906a2785895a61a7d11d20' };
 const V = '11.0.2';
 const fbReady = Promise.all([
   import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
   import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
 ]).then(([{ initializeApp }, A]) => ({ A, auth: A.getAuth(initializeApp(FB)) }));
-fbReady.catch(() => {});
-let fbLoaded = null; fbReady.then(x => { fbLoaded = x; }).catch(() => {});
+const googleFail = err => say($('#msg1'), 'Google sign-in didn’t work. Try again or use an email code.' + (err && err.code ? ` (${err.code})` : ''));
+
+// Coming back from Google: finish signing in.
+if (sessionStorage.getItem('bn-google') === '1') {
+  say($('#msg1'), 'Signing you in…', true);
+  fbReady.then(async fb => {
+    const res = await fb.A.getRedirectResult(fb.auth);
+    sessionStorage.removeItem('bn-google');
+    const next = sessionStorage.getItem('bn-next'); sessionStorage.removeItem('bn-next');
+    if (!res || !res.user) { say($('#msg1'), ''); return; }
+    const idToken = await res.user.getIdToken();
+    await fb.A.signOut(fb.auth).catch(() => {});
+    const state = await call('google_login', { id_token: idToken, device_name: 'Web browser' });
+    signedIn(state);
+    if (state.plan !== 'signed_out') location.href = next === 'download' ? 'index.html?download=1' : 'index.html';
+  }).catch(err => { sessionStorage.removeItem('bn-google'); err && err.message && !/^Firebase/.test(err.message) && !err.code?.startsWith?.('auth/') ? say($('#msg1'), err.message) : googleFail(err); });
+}
+
 $('#googleBtn').addEventListener('click', async () => {
   const btn = $('#googleBtn'); btn.disabled = true; say($('#msg1'), 'Opening Google…', true);
   try {
-    const fb = fbLoaded || await fbReady;
-    const res = await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider());
-    const idToken = await res.user.getIdToken();
-    await fb.A.signOut(fb.auth).catch(() => {});
-    say($('#msg1'), 'Signing you in…', true);
-    const state = await call('google_login', { id_token: idToken, device_name: 'Web browser' });
-    signedIn(state);
-    if (state.plan !== 'signed_out') { const next = new URLSearchParams(location.search).get('next'); location.href = next === 'download' ? 'index.html?download=1' : 'index.html'; }
-  } catch (err) {
-    const closed = err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request');
-    say($('#msg1'), closed ? '' : (err.message && !/^Firebase/.test(err.message) ? err.message : 'Google sign-in didn’t work. Try again or use an email code.' + (err && err.code ? ` (${err.code})` : '')));
-  } finally { btn.disabled = false; }
+    const fb = await fbReady;
+    sessionStorage.setItem('bn-google', '1');
+    sessionStorage.setItem('bn-next', new URLSearchParams(location.search).get('next') || '');
+    await fb.A.signInWithRedirect(fb.auth, new fb.A.GoogleAuthProvider());
+  } catch (err) { sessionStorage.removeItem('bn-google'); googleFail(err); btn.disabled = false; }
 });
