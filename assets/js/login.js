@@ -111,7 +111,7 @@ function pickRelease(data) {
 /* ---------- account ---------- */
 const PLAN = { free: 'Free', pro: 'Pro', trial: 'Free', expired: 'Free', revoked: 'Blocked', signed_out: 'Signed out' };
 function signedIn(state) {
-  store.set('bn-web-token', state.token);
+  store.set('bn-web-token', state.token); store.set('bn-web-email', state.email || null);
   if (state.plan === 'signed_out') { show('email'); return; }
   $('#acctEmail').textContent = state.email || '';
   $('#acctPlan').textContent = PLAN[state.plan] || state.plan;
@@ -122,7 +122,8 @@ function signedIn(state) {
 }
 $('#signOutBtn').addEventListener('click', async () => {
   try { await call('sign_out', { token: store.get('bn-web-token') }); } catch {}
-  store.set('bn-web-token', null); show('email');
+  store.set('bn-web-token', null); store.set('bn-web-email', null); show('email');
+  location.href = 'index.html';
 });
 
 /* ---------- start ---------- */
