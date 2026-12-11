@@ -1,6 +1,6 @@
 // One place to control the Download buttons.
 // When the installer is uploaded as a GitHub Release, set READY = true. Until then buttons show a short note.
-const READY = false;
+const READY = true;
 const URL = 'https://github.com/HarshRawat12/better-notch-web/releases/latest/download/BetterNotch-Setup.exe';
 const signedIn = () => { try { return !!localStorage.getItem('bn-web-token'); } catch { return false; } };
 function toast(text) {
