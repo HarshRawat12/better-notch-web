@@ -88,6 +88,7 @@ steps.code.addEventListener('submit', async e => {
   try {
     const state = await call('verify_code', { email, code: code(), device_name: 'Web browser', ...(pendingRelease ? { release: pendingRelease } : {}) });
     pendingRelease = null; signedIn(state);
+    if (state.plan !== 'signed_out') { const next = new URLSearchParams(location.search).get('next'); location.href = next === 'download' ? 'index.html?download=1' : 'index.html'; }
   } catch (err) {
     if (err.code === 'device_limit') { pickRelease(err.data); return; }
     say($('#msg2'), err.message + (err.data?.attempts_left != null ? ` (${err.data.attempts_left} tries left)` : ''));
@@ -117,20 +118,6 @@ function signedIn(state) {
   const until = state.until && state.until < 4102444800 ? new Date(state.until * 1000) : null;
   const f = state.features || { base: state.plan !== 'revoked', ai: state.plan === 'pro' };
   $('#acctUntil').textContent = `Base app ${f.base ? 'on' : 'off'} · AI ${f.ai ? 'on' : 'coming soon'}` + (state.plan === 'pro' && until ? ` · until ${until.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}` : '');
-  const pcs = state.devices || [];
-  $('#pcCount').textContent = state.max_devices ? `${pcs.length} of ${state.max_devices}` : `(${pcs.length})`;
-  const list = $('#pcList'); list.innerHTML = '';
-  pcs.forEach(d => {
-    const li = document.createElement('li'); li.innerHTML = '<div><span></span><small></small></div>';
-    li.querySelector('span').textContent = d.this ? `${d.name || 'This browser'} (this one)` : (d.name || 'PC');
-    li.querySelector('small').textContent = `Last seen ${new Date(d.last_seen).toLocaleDateString()} · app ${d.app_version || '?'}`;
-    if (!d.this) {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sign out';
-      b.onclick = async () => { b.disabled = true; try { signedIn(await call('remove_device', { token: store.get('bn-web-token'), id: d.id })); } catch (err) { say($('#msg3'), err.message); b.disabled = false; } };
-      li.append(b);
-    }
-    list.append(li);
-  });
   show('acct');
 }
 $('#signOutBtn').addEventListener('click', async () => {
