@@ -133,3 +133,27 @@ if (MODE === 'off') {
 } else if (store.get('bn-web-token')) {
   call('check').then(signedIn).catch(() => {});
 }
+
+/* ---------- Continue with Google (through Firebase; the licence server checks Google's proof) ---------- */
+const FB = { apiKey: 'AIzaSyAhqVfNRHxz8Ivmd0UhGH-zSwbLx8iR9YE', authDomain: 'better-notch-3e3c2.firebaseapp.com', projectId: 'better-notch-3e3c2', appId: '1:1027222767969:web:906a2785895a61a7d11d20' };
+$('#googleBtn').addEventListener('click', async () => {
+  const btn = $('#googleBtn'); btn.disabled = true; say($('#msg1'), 'Opening Google…', true);
+  try {
+    const V = '11.0.2';
+    const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signOut }] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    ]);
+    const auth = getAuth(initializeApp(FB));
+    const res = await signInWithPopup(auth, new GoogleAuthProvider());
+    const idToken = await res.user.getIdToken();
+    await signOut(auth).catch(() => {});
+    say($('#msg1'), 'Signing you in…', true);
+    const state = await call('google_login', { id_token: idToken, device_name: 'Web browser' });
+    signedIn(state);
+    if (state.plan !== 'signed_out') { const next = new URLSearchParams(location.search).get('next'); location.href = next === 'download' ? 'index.html?download=1' : 'index.html'; }
+  } catch (err) {
+    const closed = err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request');
+    say($('#msg1'), closed ? '' : (err.message && !/^Firebase/.test(err.message) ? err.message : 'Google sign-in didn’t work. Try again or use an email code.'));
+  } finally { btn.disabled = false; }
+});

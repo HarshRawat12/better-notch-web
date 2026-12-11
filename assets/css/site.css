@@ -592,3 +592,4 @@ section.offscreen *, section.offscreen::after, section.offscreen::before { anima
 .about-hero { display: flex; align-items: center; gap: 48px; }
 .about-hero h1 { margin: 0; }
 @media (max-width: 600px) { .about-hero { flex-direction: column; align-items: flex-start; gap: 28px; } }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; }
