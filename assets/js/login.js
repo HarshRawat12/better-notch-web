@@ -136,18 +136,21 @@ if (MODE === 'off') {
 
 /* ---------- Continue with Google (through Firebase; the licence server checks Google's proof) ---------- */
 const FB = { apiKey: 'AIzaSyAhqVfNRHxz8Ivmd0UhGH-zSwbLx8iR9YE', authDomain: 'better-notch-3e3c2.firebaseapp.com', projectId: 'better-notch-3e3c2', appId: '1:1027222767969:web:906a2785895a61a7d11d20' };
+// Load Google's sign-in code as soon as the page opens, so the popup can open straight from the click.
+const V = '11.0.2';
+const fbReady = Promise.all([
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+  import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+]).then(([{ initializeApp }, A]) => ({ A, auth: A.getAuth(initializeApp(FB)) }));
+fbReady.catch(() => {});
+let fbLoaded = null; fbReady.then(x => { fbLoaded = x; }).catch(() => {});
 $('#googleBtn').addEventListener('click', async () => {
   const btn = $('#googleBtn'); btn.disabled = true; say($('#msg1'), 'Opening Google…', true);
   try {
-    const V = '11.0.2';
-    const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signOut }] = await Promise.all([
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
-    ]);
-    const auth = getAuth(initializeApp(FB));
-    const res = await signInWithPopup(auth, new GoogleAuthProvider());
+    const fb = fbLoaded || await fbReady;
+    const res = await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider());
     const idToken = await res.user.getIdToken();
-    await signOut(auth).catch(() => {});
+    await fb.A.signOut(fb.auth).catch(() => {});
     say($('#msg1'), 'Signing you in…', true);
     const state = await call('google_login', { id_token: idToken, device_name: 'Web browser' });
     signedIn(state);
